@@ -1,0 +1,8 @@
+.git
+.gitignore
+obj/
+ft_webserver
+README.md
+www/uploads
+www/cgi-bin/uploads
+www/cgi-bin/session_vault

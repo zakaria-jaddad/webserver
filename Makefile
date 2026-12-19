@@ -1,7 +1,8 @@
 NAME = ft_webserver
 
-CFLAGS = -Wall -Werror -Wextra -std=c++98 -g -fsanitize=address
-# CFLAGS = -Wall -Werror -Wextra -std=c++17 -g
+CXX = c++
+CXXFLAGS = -Wall -Wextra -Werror -std=c++98 -O2
+DEBUG_CXXFLAGS = $(CXXFLAGS) -g -fsanitize=address
 
 SRC_DIR		= src
 CONF_DIR	= config
@@ -20,7 +21,7 @@ REQ_SRC		= Request.cpp
 RSP_SRC		= ResolvedConfig.cpp Response.cpp ResponseCrafting.cpp staticMethods.cpp \
 			  cgiExecution.cpp ResponseUtilities.cpp mime.cpp
 CGI_SRC		= CgiEnv.cpp Cgi.cpp envUtils.cpp
-UTI_SRC = isCgi.cpp getExtension.cpp isMethodAllowed.cpp resolveServers.cpp
+UTI_SRC		= isCgi.cpp getExtension.cpp isMethodAllowed.cpp resolveServers.cpp
 
 ## project srcs : here you add the prefix and boom compiled ;p
 PROJECT_SRC	=	$(addprefix $(SRC_DIR)/$(SRV_DIR)/, $(SRV_SRC)) \
@@ -31,35 +32,40 @@ PROJECT_SRC	=	$(addprefix $(SRC_DIR)/$(SRV_DIR)/, $(SRV_SRC)) \
 				$(addprefix $(SRC_DIR)/$(RSP_DIR)/, $(RSP_SRC))
 
 SRC			= $(addprefix $(SRC_DIR)/, $(MAIN_SRC)) $(PROJECT_SRC)
-
 OBJ			= $(SRC:$(SRC_DIR)/%.cpp=$(OBJ_DIR)/%.o)
-PROJECT_OBJ	= $(PROJECT_SRC:$(SRC_DIR)/%.cpp=$(OBJ_DIR)/%.o)
-
-CXX = c++
 
 all: $(NAME)
-#
-$(NAME): $(OBJ)
-	$(CXX) $(CFLAGS) $(OBJ) -o $(NAME)
 
+$(NAME): $(OBJ)
+	$(CXX) $(CXXFLAGS) $(OBJ) -o $(NAME)
 
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.cpp
 	@mkdir -p $(dir $@)
-	$(CXX) $(CFLAGS) -MMD -c $< -o $@
-
+	$(CXX) $(CXXFLAGS) -MMD -c $< -o $@
 
 clean:
 	rm -rf $(OBJ_DIR)
 
 fclean: clean
-	rm -rf $(NAME) $(TEST_NAME)
-
-test:
-	./run_tests.sh
+	rm -f $(NAME)
 
 re: fclean all
 
-.PHONY: all clean fclean re test
+debug:
+	$(MAKE) re CXXFLAGS="$(DEBUG_CXXFLAGS)"
 
+run: $(NAME)
+	./$(NAME) conf/configExample.conf
+
+docker-build:
+	docker compose build
+
+docker-up:
+	docker compose up --build
+
+docker-down:
+	docker compose down
+
+.PHONY: all clean fclean re debug run docker-build docker-up docker-down
 
 -include $(OBJ:.o=.d)

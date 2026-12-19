@@ -191,6 +191,8 @@ void Response::craftPageResponse(int code, std::string &location, bool to_close)
     client->outBuffer.append(hexStr);
 
     client->outBuffer.append(html);
+    client->outBuffer += "\r\n";
+    client->outBuffer += "0\r\n\r\n";
     client->writeOffset += sendResponse(client->outBuffer.data() + client->writeOffset,
                                         client->outBuffer.size() - client->writeOffset);
 }

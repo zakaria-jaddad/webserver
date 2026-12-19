@@ -221,8 +221,14 @@ void LocationConfig::parsePath(std::vector<std::string> &tokens, size_t &i)
     // skips closing ;
     i++;
 
-    if (!isAbsolutePath(value))
+    if (value.empty())
         throw std::runtime_error("Invalid upload path : " + value);
+
+    for (size_t j = 0; j < value.size(); ++j) {
+        if (!std::isalnum(static_cast<unsigned char>(value[j])) && value[j] != '-' &&
+            value[j] != '.' && value[j] != '/' && value[j] != '_')
+            throw std::runtime_error("Invalid upload path : " + value);
+    }
 
     this->upload_path = value;
 

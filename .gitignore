@@ -43,23 +43,16 @@
 # Project specific
 ft_webserver
 obj/
-external/googletest/
 
-www/uploads/
-www/cgi-bin/uploads/
+# Runtime-generated data
+www/uploads/*
+!www/uploads/2010/
+!www/uploads/2010/.gitkeep
+www/cgi-bin/uploads/*
+!www/cgi-bin/uploads/.gitkeep
 www/cgi-bin/session_vault/
-conf/
-test_uploads/
-venv/
-.pytest_cache/
 
-subject.md
-dockerfile
-docker-compose.yml
-run.sh
-
+# Python
 venv/
 __pycache__/
 *.pyc
-test/__pycache__/
-test_upload/
